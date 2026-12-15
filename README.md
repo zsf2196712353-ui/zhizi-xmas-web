@@ -1,19 +1,32 @@
 # 枳枳的圣诞树 · 网页版
 
-这是「枳枳的圣诞树」的公网静态网页版，源码与资源全部位于本仓库根目录，可直接由 GitHub Pages 提供。
+「枳枳的圣诞树」的公网静态网页版。默认就是横版舞台：手机横着拿直接铺满；竖着拿也不用先手动转屏，页面会把整块 16:9 舞台顺时针转 90° 并铺满竖屏（把手机逆时针转一下即可正着看）。全部资源都是同源相对路径，可直接由 GitHub Pages 或任意静态托管提供。
 
-- 入口：`index.html`
-- 浏览器主脚本：`main.jsbundle`（浏览器 IIFE JS；与 iOS 安装包内的 Hermes `main.jsbundle` 不是同一种文件）
-- 背景音乐：`audio/bgm.mp3`（Ikson · Christmas）
-- 主屏幕图标与 manifest：`apple-touch-icon.png`、`icon-512.png`、`manifest.webmanifest`
+## 入口与文件
+
+- `index.html`：轻量的「横版舞台」外壳（约 5.9 KB），只有一个同源 `iframe` 和旋转/安全区逻辑，不是应用本体。
+- `app.html`：真正的应用页面（约 218 KB），门页/场景/面板 DOM、内联 CSS 与字体、常驻 BGM 按钮、同源加载器。
+- `main.jsbundle`：浏览器主脚本（约 0.72 MB，浏览器 IIFE；与 iOS 安装包内的 Hermes `main.jsbundle` 不是同一种文件）。
+- `audio/bgm.mp3`：Ikson - Christmas，6,874,511 B，与 App 内置 BGM 逐字节一致。
+- `apple-touch-icon.png`、`icon-512.png`、`manifest.webmanifest`：主屏幕图标与 PWA 清单。
 
 ## 使用
 
 1. 在 iPhone Safari 打开本项目 Pages 地址。
-2. 点「点击任意处，拆开这份礼物」进入；背景音乐由这次点击或左下角常驻的「点击播放 BGM」按钮触发。
-3. 建议把手机横过来使用。
-4. 添加到主屏幕：Safari 分享按钮 → 添加到主屏幕。
+2. 点左下角 **「▶ 点击播放 BGM」**（再点一次暂停），或直接点门页的「点击任意处，拆开这份礼物」，BGM 都会由真实用户手势开始播放。页面遵守移动端自动播放策略，初次加载不自动出声。
+3. 开场可点右下角「跳过开场 →」。树舞台上可玩星光、烟花、雪橇、下雪、许愿、相册、贺卡、设置；右上角还能调画质、播放/暂停音乐。
+4. 想更像 App：Safari 分享按钮 → **添加到主屏幕**。
 
-资源全部使用 `./` 相对路径；BGM 与脚本均从本仓库同源加载，不依赖外部 CDN。`index.html` 约 217 KB，首次进入只请求 HTML、`main.jsbundle`（约 736 KB）、BGM 和 manifest，不加载约 22 MB 的摄像头手势模型；因此网页版隐藏了手势按钮，其余树体、祝福、烟花、雪橇、下雪、许愿、相册、贺卡、设置与 App 一致。
+## 为什么竖持也能看到完整横版
 
-字体与样式内联在 `index.html` 中，BGM 为独立 `audio/bgm.mp3`。浏览器对 `.jsbundle` 可能返回 `application/octet-stream`，所以页面用同源 `fetch('./main.jsbundle')` 取回后以 `text/javascript` 的 Blob URL 执行。构建方式与实测结果见项目主仓库 `zhizi-xmas-ios` 的 `docs/10-web-https.md` 与 `docs/evidence/web-verify.json`。
+- 外层 `index.html` 按屏幕方向决定是否旋转：`高 > 宽` 时把 `iframe` 所在舞台设为交换宽高后的尺寸并 `rotate(90deg)`，所以竖持 390×844 时 `app.html` 内部仍是 844×390 的完整横版逻辑视口；横持时角度为 0。
+- 因为应用本体在 `iframe` 内，原场景的媒体查询、WebGL 画布宽高比、拖拽/双指/长按坐标都保持原语义，不需要为竖持重排或缩放掉文字。
+- 旋转只发生在「外层壳」；开场状态、音频、交互状态都在 `app.html` 内保留，旋转屏幕不会重载开场。
+- 外层会读取真实 `env(safe-area-inset-*)` 并通过 URL 参数/`postMessage` 写回内部 `--safe-*`，尽量避开刘海与底部横条。
+
+## 与原生 App 的边界
+
+- 网页版首屏不加载约 22 MB 的摄像头手势模型，并隐藏顶栏手形按钮；其余场景（树、粒子、开场、祝福排版、BGM、星光/烟花/雪橇/下雪/许愿/相册/贺卡/设置）与 App 共用同一份场景逻辑。
+- 没有在实体 iPhone 的 iOS Safari 上人工验收；当前证据是无头 Chromium 的 iPhone 12 物理横屏 844×390 与竖持 390×844 两个视口、真实 HTTPS、真实点击与音频播放检查，见主项目 `docs/10-web-https.md` 与 `docs/evidence/web-live-verify.json`。
+- 无登录、无后台、无数据上传。愿望/相册/设置存在浏览器本机存储；贺卡在浏览器内生成 PNG。
+- GitHub Pages 在中国大陆网络的可达性和速度随运营商/时段变化；如无法访问 `github.io`，可把本目录原样部署到其他静态托管，不需要改代码。
