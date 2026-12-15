@@ -14,6 +14,6 @@
 3. 建议把手机横过来使用。
 4. 添加到主屏幕：Safari 分享按钮 → 添加到主屏幕。
 
-资源全部使用 `./` 相对路径；BGM 与脚本均从本仓库同源加载，不依赖外部 CDN。
+资源全部使用 `./` 相对路径；BGM 与脚本均从本仓库同源加载，不依赖外部 CDN。`index.html` 约 217 KB，首次进入只请求 HTML、`main.jsbundle`（约 736 KB）、BGM 和 manifest，不加载约 22 MB 的摄像头手势模型；因此网页版隐藏了手势按钮，其余树体、祝福、烟花、雪橇、下雪、许愿、相册、贺卡、设置与 App 一致。
 
-本页面的字体、手势模型等其他内联 data URI 来源于 `offline.html`。构建方式与验证结果见项目主仓库 `zhizi-xmas-ios` 的 `docs/10-web-https.md` 与 `docs/evidence/web-verify.json`。
+字体与样式内联在 `index.html` 中，BGM 为独立 `audio/bgm.mp3`。浏览器对 `.jsbundle` 可能返回 `application/octet-stream`，所以页面用同源 `fetch('./main.jsbundle')` 取回后以 `text/javascript` 的 Blob URL 执行。构建方式与实测结果见项目主仓库 `zhizi-xmas-ios` 的 `docs/10-web-https.md` 与 `docs/evidence/web-verify.json`。
